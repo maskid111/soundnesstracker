@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soundness - 8 Queens Game Schedule</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #1a5db7;
+            --dark-blue: #0f2e5e;
+            --light-blue: #4f8df9;
+            --accent-blue: #3b82f6;
+            --neon-blue: #00ccff;
+            --white: #ffffff;
+            --off-white: #f5f7fa;
+            --black: #121212;
+            --gray: #2d3748;
+            --light-gray: #a0aec0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--dark-blue) 0%, var(--black) 100%);
+            color: var(--white);
+            min-height: 100vh;
+            padding: 20px;
+            background-attachment: fixed;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .logo {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(79, 141, 249, 0.7);
+            letter-spacing: 2px;
+            background: linear-gradient(to right, var(--light-blue), var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--light-blue), var(--neon-blue));
+            border-radius: 10px;
+        }
+        
+        .subtitle {
+            color: var(--neon-blue);
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            font-weight: 300;
+            text-shadow: 0 0 10px rgba(0, 204, 255, 0.5);
+        }
+        
+        .header-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0 20px 0;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+        
+        .action-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            min-width: 220px;
+            text-align: center;
+        }
+        
+        .discord-btn {
+            background: linear-gradient(to right, #5865F2, #7289DA);
+            color: white;
+        }
+        
+        .youtube-btn {
+            background: linear-gradient(to right, #FF0000, #FF5C5C);
+            color: white;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .notification-control {
+            position: absolute;
+            top: 30px;
+            right: 20px;
+        }
+        
+        .notify-btn {
+            background: linear-gradient(to right, var(--primary-blue), var(--accent-blue));
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .notify-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .notification-status {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--light-gray);
+            text-align: center;
+        }
+        
+        .current-team {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--accent-blue) 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            animation: pulse 2s infinite;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .current-team::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            transform: rotate(30deg);
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 20px rgba(79, 141, 249, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(79, 141, 249, 0.8); }
+            100% { box-shadow: 0 0 20px rgba(79, 141, 249, 0.5); }
+        }
+        
+        .current-team h2 {
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            font-weight: 500;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .team-name {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 15px 0;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
+            background: linear-gradient(to right, var(--white), var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .countdown {
+            font-size: 2.2rem;
+            margin: 20px 0;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px 25px;
+            border-radius: 15px;
+            display: inline-block;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-shadow: 0 0 10px rgba(0, 204, 255, 0.7);
+            letter-spacing: 2px;
+        }
+        
+        .countdown-label {
+            font-size: 1.1rem;
+            color: var(--light-gray);
+            margin-top: 10px;
+        }
+        
+        .schedule {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .team-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .team-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(to right, var(--light-blue), var(--neon-blue));
+        }
+        
+        .team-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(79, 141, 249, 0.3);
+        }
+        
+        .team-card.active {
+            border: 2px solid var(--neon-blue);
+            background: rgba(79, 141, 249, 0.15);
+            transform: scale(1.03);
+            box-shadow: 0 0 30px rgba(0, 204, 255, 0.4);
+        }
+        
+        .team-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+            transition: all 0.3s;
+        }
+        
+        .team-card:hover .team-icon {
+            transform: scale(1.15);
+        }
+        
+        .team-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: var(--off-white);
+        }
+        
+        .team-time {
+            color: var(--neon-blue);
+            font-size: 1.1rem;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .instructions h2 {
+            margin-bottom: 20px;
+            color: var(--neon-blue);
+            font-size: 1.8rem;
+            font-weight: 600;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(0, 204, 255, 0.3);
+        }
+        
+        .instructions ul {
+            list-style-type: none;
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 12px;
+            padding-left: 30px;
+            position: relative;
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+        
+        .instructions li:before {
+            content: "•";
+            color: var(--neon-blue);
+            font-weight: bold;
+            font-size: 1.8rem;
+            position: absolute;
+            left: 0;
+            top: -5px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--light-blue);
+            font-size: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 20px;
+        }
+        
+        .timezone-note {
+            text-align: center;
+            margin: 25px 0;
+            font-style: italic;
+            color: var(--neon-blue);
+            font-size: 1.1rem;
+            text-shadow: 0 0 5px rgba(0, 204, 255, 0.3);
+        }
+        
+        /* Notification modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, var(--dark-blue) 0%, var(--black) 100%);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--neon-blue);
+        }
+        
+        .modal h2 {
+            margin-bottom: 20px;
+            color: var(--neon-blue);
+            text-align: center;
+            font-size: 1.6rem;
+        }
+        
+        .team-select {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .team-option {
+            flex: 1;
+            min-width: 100px;
+            text-align: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+        
+        .team-option:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--light-blue);
+        }
+        
+        .team-option.selected {
+            background: var(--primary-blue);
+            box-shadow: 0 0 15px rgba(79, 141, 249, 0.5);
+            border: 1px solid var(--neon-blue);
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .modal-btn {
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+        }
+        
+        .btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-confirm {
+            background: linear-gradient(to right, var(--primary-blue), var(--accent-blue));
+            color: white;
+        }
+        
+        .btn-confirm:hover {
+            background: linear-gradient(to right, var(--accent-blue), var(--neon-blue));
+            transform: translateY(-2px);
+        }
+        
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(to right, var(--primary-blue), var(--accent-blue));
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .toast-icon {
+            font-size: 1.5rem;
+        }
+        
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .header-buttons {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+            
+            .action-btn {
+                width: 100%;
+                max-width: 280px;
+                margin: 0 auto;
+            }
+            
+            .notification-control {
+                position: static;
+                margin: 20px 0;
+                display: flex;
+                justify-content: center;
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .schedule {
+                grid-template-columns: 1fr;
+            }
+            
+            .logo {
+                font-size: 2.8rem;
+            }
+            
+            .current-team .team-name {
+                font-size: 2.2rem;
+            }
+            
+            .countdown {
+                font-size: 1.8rem;
+            }
+            
+            .team-select {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .action-btn {
+                padding: 12px 18px;
+                font-size: 0.9rem;
+                min-width: auto;
+                width: 100%;
+                max-width: 250px;
+            }
+            
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .current-team {
+                padding: 20px;
+            }
+            
+            .current-team .team-name {
+                font-size: 2rem;
+            }
+            
+            .countdown {
+                font-size: 1.5rem;
+                padding: 10px 20px;
+            }
+            
+            .team-card {
+                padding: 20px;
+            }
+            
+            .team-icon {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">SOUNDNESS</div>
+            <div class="subtitle">8 Queens Game Schedule</div>
+            
+            <div class="header-buttons">
+                <a href="https://discord.gg/SoundnessLabs" class="action-btn discord-btn" id="discord-btn" target="_blank">
+                    <i class="fab fa-discord"></i> Join Discord to Play
+                </a>
+                <a href="https://youtu.be/xfZ3HDjfPiU?si=Ten74KGdbmpUKjRp" class="action-btn youtube-btn" id="youtube-btn" target="_blank">
+                    <i class="fab fa-youtube"></i> How to Play
+                </a>
+            </div>
+            
+            <div class="notification-control">
+                <button class="notify-btn" id="notify-btn">
+                    <i class="fas fa-bell"></i> Set Notification
+                </button>
+                <div class="notification-status" id="notification-status">
+                    Notifications: Off
+                </div>
+            </div>
+        </header>
+        
+        <div class="current-team">
+            <h2>Currently Playing:</h2>
+            <div class="team-name" id="current-team">Bloop 🫧</div>
+            <div class="countdown" id="countdown">--:--:--</div>
+            <div class="countdown-label">Time remaining in current play window</div>
+        </div>
+        
+        <div class="timezone-note">
+            All times are in UTC. Play in your own time zone!
+        </div>
+        
+        <div class="schedule" id="schedule-container">
+            <!-- Schedule will be populated by JavaScript -->
+        </div>
+        
+        <div class="instructions">
+            <h2>How It Works</h2>
+            <ul>
+                <li>Each team has a 24-hour window to play starting at 5 PM UTC daily</li>
+                <li>The rotation follows the order: Wava → Echo → Zippy → Bloop → Blu</li>
+                <li>After Blu's turn, the cycle repeats with Wava</li>
+                <li>This website will always show which team is currently playing</li>
+                <li>The countdown timer shows how much time is left for the current team</li>
+                <li>Set notifications to alert you when it's your team's turn to play!</li>
+            </ul>
+        </div>
+        
+        <footer>
+            <p>Built by Maskid &copy; 2025</p>
+            <p>Join <a href="https://discord.gg/SoundnessLabs" target="_blank" rel="noopener noreferrer">Discord</a> for more information about Soundness</p>
+        </footer>
+    </div>
+
+    <!-- Notification Modal -->
+    <div class="modal" id="notification-modal">
+        <div class="modal-content">
+            <h2><i class="fas fa-bell"></i> Set Turn Notification</h2>
+            <p>Select your team to get notified when it's your turn to play:</p>
+            
+            <div class="team-select">
+                <div class="team-option" data-team="wava">
+                    <div>🌊</div>
+                    <div>Wava</div>
+                </div>
+                <div class="team-option" data-team="echo">
+                    <div>🐚</div>
+                    <div>Echo</div>
+                </div>
+                <div class="team-option" data-team="zippy">
+                    <div>🏎️</div>
+                    <div>Zippy</div>
+                </div>
+                <div class="team-option" data-team="bloop">
+                    <div>🫧</div>
+                    <div>Bloop</div>
+                </div>
+                <div class="team-option" data-team="blu">
+                    <div>💙</div>
+                    <div>Blu</div>
+                </div>
+            </div>
+            
+            <div class="modal-buttons">
+                <button class="modal-btn btn-cancel" id="cancel-btn">Cancel</button>
+                <button class="modal-btn btn-confirm" id="confirm-btn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <div class="toast-icon"><i class="fas fa-bell"></i></div>
+        <div class="toast-message" id="toast-message">Notification set for Bloop team!</div>
+    </div>
+
+    <script>
+        // Team order and emojis
+        const teams = [
+            { name: "Wava", emoji: "🌊" },
+            { name: "Echo", emoji: "🐚" },
+            { name: "Zippy", emoji: "🏎️" },
+            { name: "Bloop", emoji: "🫧" },
+            { name: "Blu", emoji: "💙" }
+        ];
+        
+        // Set Bloop as current team (September 20)
+        let currentTeamIndex = 3; // Bloop is the 4th team (0-indexed)
+        let nextRotation = new Date();
+        nextRotation.setUTCHours(17, 0, 0, 0); // 5 PM UTC
+        nextRotation.setUTCDate(nextRotation.getUTCDate() + 1); // Tomorrow
+        
+        // Notification variables
+        let userTeam = null;
+        let notificationCheckInterval = null;
+        
+        function initializeSchedule() {
+            updateSchedule();
+            renderFutureSchedule();
+            startNotificationChecker();
+        }
+        
+        function updateSchedule() {
+            const now = new Date();
+            const nowUTC = new Date(now.getTime() + (now.getTimezoneOffset() * 60000));
+            
+            // Update current team display
+            const currentTeam = teams[currentTeamIndex];
+            document.getElementById('current-team').textContent = `${currentTeam.name} ${currentTeam.emoji}`;
+            
+            // Update countdown
+            updateCountdown();
+            
+            // Update active card
+            document.querySelectorAll('.team-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            const activeCard = document.getElementById(`${currentTeam.name.toLowerCase()}-card`);
+            if (activeCard) {
+                activeCard.classList.add('active');
+            }
+            
+            // Check if it's the user's team turn
+            checkUserTeamNotification();
+        }
+        
+        function updateCountdown() {
+            const now = new Date();
+            const nowUTC = new Date(now.getTime() + (now.getTimezoneOffset() * 60000));
+            
+            const timeRemaining = nextRotation - nowUTC;
+            
+            if (timeRemaining <= 0) {
+                // Time's up, move to next team
+                currentTeamIndex = (currentTeamIndex + 1) % 5;
+                
+                // Set next rotation to tomorrow at 5PM UTC
+                nextRotation = new Date(nextRotation);
+                nextRotation.setDate(nextRotation.getDate() + 1);
+                
+                // Update the schedule
+                updateSchedule();
+                renderFutureSchedule();
+                
+                return;
+            }
+            
+            // Calculate hours, minutes, seconds
+            const hours = Math.floor(timeRemaining / (1000 * 60 * 60));
+            const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
+            
+            // Format and display
+            document.getElementById('countdown').textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        function renderFutureSchedule() {
+            const scheduleContainer = document.getElementById('schedule-container');
+            scheduleContainer.innerHTML = '';
+            
+            // Start from the current team
+            let teamIndex = currentTeamIndex;
+            let currentDate = new Date();
+            currentDate.setUTCHours(17, 0, 0, 0); // 5 PM UTC
+            
+            // If it's past 5 PM UTC today, start from tomorrow
+            const nowUTC = new Date(new Date().getTime() + (new Date().getTimezoneOffset() * 60000));
+            if (nowUTC.getUTCHours() >= 17) {
+                currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+            }
+            
+            // Show next 5 rotations (current team + next 4)
+            for (let i = 0; i < 5; i++) {
+                const team = teams[teamIndex];
+                const startDate = new Date(currentDate);
+                const endDate = new Date(currentDate);
+                endDate.setUTCDate(endDate.getUTCDate() + 1);
+                
+                // Format dates
+                const options = { month: 'short', day: 'numeric' };
+                const startStr = startDate.toLocaleDateString('en-US', options);
+                const endStr = endDate.toLocaleDateString('en-US', options);
+                
+                // Create team card
+                const card = document.createElement('div');
+                card.className = 'team-card';
+                card.id = `${team.name.toLowerCase()}-card`;
+                if (i === 0) card.classList.add('active');
+                
+                card.innerHTML = `
+                    <div class="team-icon">${team.emoji}</div>
+                    <h3>${team.name}</h3>
+                    <div class="team-time">${startStr}, 5 PM UTC → ${endStr}, 5 PM UTC</div>
+                `;
+                
+                scheduleContainer.appendChild(card);
+                
+                // Move to next team and date
+                teamIndex = (teamIndex + 1) % 5;
+                currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+            }
+        }
+        
+        function startNotificationChecker() {
+            // Clear any existing interval
+            if (notificationCheckInterval) {
+                clearInterval(notificationCheckInterval);
+            }
+            
+            // Check every 30 seconds if it's the user's team turn
+            notificationCheckInterval = setInterval(checkUserTeamNotification, 30000);
+        }
+        
+        function checkUserTeamNotification() {
+            if (!userTeam) return;
+            
+            // If it's the user's team turn, show notification
+            if (teams[currentTeamIndex].name.toLowerCase() === userTeam) {
+                const message = `It's your turn! ${teams[currentTeamIndex].emoji} ${teams[currentTeamIndex].name} team is now playing!`;
+                
+                // Show toast notification
+                showToast(message);
+                
+                // Send browser notification if permission granted
+                if (Notification.permission === "granted") {
+                    sendBrowserNotification(message);
+                }
+                
+                // Clear the notification after showing once
+                userTeam = null;
+                localStorage.removeItem('soundnessUserTeam');
+                document.getElementById('notification-status').textContent = 'Notifications: Off';
+                
+                // Clear the interval since notification was triggered
+                clearInterval(notificationCheckInterval);
+            }
+        }
+        
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            toast.classList.add('show');
+            
+            // Hide toast after 5 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 5000);
+        }
+        
+        // Notification modal functionality
+        document.getElementById('notify-btn').addEventListener('click', function() {
+            document.getElementById('notification-modal').style.display = 'flex';
+        });
+        
+        document.getElementById('cancel-btn').addEventListener('click', function() {
+            document.getElementById('notification-modal').style.display = 'none';
+        });
+        
+        document.getElementById('confirm-btn').addEventListener('click', function() {
+            if (userTeam) {
+                document.getElementById('notification-modal').style.display = 'none';
+                
+                // Request notification permission
+                if (requestNotificationPermission()) {
+                    showToast(`Notifications set for ${userTeam} team!`);
+                    document.getElementById('notification-status').textContent = `Notifications: On (${userTeam} team)`;
+                    
+                    // Save to localStorage
+                    localStorage.setItem('soundnessUserTeam', userTeam);
+                    
+                    // Start checking for notifications
+                    startNotificationChecker();
+                    
+                    // Check immediately if it's already the user's team turn
+                    checkUserTeamNotification();
+                } else {
+                    showToast("Please allow notifications for this website");
+                }
+            } else {
+                showToast("Please select a team first");
+            }
+        });
+        
+        // Team selection
+        document.querySelectorAll('.team-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.team-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                userTeam = this.getAttribute('data-team');
+            });
+        });
+        
+        // Check for saved team preference
+        window.addEventListener('DOMContentLoaded', function() {
+            const savedTeam = localStorage.getItem('soundnessUserTeam');
+            if (savedTeam) {
+                userTeam = savedTeam;
+                
+                // Select the team in the modal
+                document.querySelectorAll('.team-option').forEach(option => {
+                    if (option.getAttribute('data-team') === userTeam) {
+                        option.classList.add('selected');
+                    }
+                });
+                
+                document.getElementById('notification-status').textContent = `Notifications: On (${userTeam} team)`;
+            }
+            
+            // Initialize the schedule
+            initializeSchedule();
+            
+            // Update countdown every second
+            setInterval(updateCountdown, 1000);
+        });
+
+        // Request notification permission
+        function requestNotificationPermission() {
+            if (!("Notification" in window)) {
+                showToast("This browser does not support notifications");
+                return false;
+            }
+            
+            if (Notification.permission === "granted") {
+                return true;
+            } else if (Notification.permission !== "denied") {
+                Notification.requestPermission().then(permission => {
+                    if (permission === "granted") {
+                        showToast("Notification permission granted!");
+                        return true;
+                    }
+                });
+            }
+            
+            return false;
+        }
+        
+        // Send browser notification
+        function sendBrowserNotification(message) {
+            if (!("Notification" in window)) return;
+            
+            if (Notification.permission === "granted") {
+                new Notification("Soundness 8 Queens Game", {
+                    body: message,
+                    icon: "https://example.com/icon.png",
+                    tag: "soundness-notification"
+                });
+            }
+        }
+    </script>
+</body>
+</html>
