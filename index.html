@@ -666,27 +666,36 @@
             { name: "Blu", emoji: "💙" }
         ];
         
-        // Set Bloop as current team (September 20)
-        let currentTeamIndex = 3; // Bloop is the 4th team (0-indexed)
-        let nextRotation = new Date();
-        nextRotation.setUTCHours(17, 0, 0, 0); // 5 PM UTC
-        nextRotation.setUTCDate(nextRotation.getUTCDate() + 1); // Tomorrow
+        // Define the start date: September 20, 2025, 17:00 UTC for Bloop (index 3)
+        const startDate = new Date('2025-09-20T17:00:00Z');
+        const initialIndex = 3;
         
-        // Notification variables
+        // Global variables
+        let currentTeamIndex;
+        let nextRotation;
         let userTeam = null;
         let notificationCheckInterval = null;
         
         function initializeSchedule() {
+            calculateCurrentTeam();
             updateSchedule();
             renderFutureSchedule();
             startNotificationChecker();
         }
         
-        function updateSchedule() {
+        function calculateCurrentTeam() {
             const now = new Date();
-            const nowUTC = new Date(now.getTime() + (now.getTimezoneOffset() * 60000));
+            const diffMs = now - startDate;
+            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            currentTeamIndex = (initialIndex + diffDays) % 5;
+            if (currentTeamIndex < 0) currentTeamIndex += 5; // Handle dates before start (unlikely)
             
-            // Update current team display
+            // Calculate next rotation time
+            const currentStartMs = startDate.getTime() + diffDays * (1000 * 60 * 60 * 24);
+            nextRotation = new Date(currentStartMs + (1000 * 60 * 60 * 24));
+        }
+        
+        function updateSchedule() {
             const currentTeam = teams[currentTeamIndex];
             document.getElementById('current-team').textContent = `${currentTeam.name} ${currentTeam.emoji}`;
             
@@ -708,22 +717,14 @@
         
         function updateCountdown() {
             const now = new Date();
-            const nowUTC = new Date(now.getTime() + (now.getTimezoneOffset() * 60000));
-            
-            const timeRemaining = nextRotation - nowUTC;
+            const timeRemaining = nextRotation - now;
             
             if (timeRemaining <= 0) {
-                // Time's up, move to next team
+                // Advance to next team
                 currentTeamIndex = (currentTeamIndex + 1) % 5;
-                
-                // Set next rotation to tomorrow at 5PM UTC
-                nextRotation = new Date(nextRotation);
-                nextRotation.setDate(nextRotation.getDate() + 1);
-                
-                // Update the schedule
+                nextRotation = new Date(nextRotation.getTime() + (1000 * 60 * 60 * 24));
                 updateSchedule();
                 renderFutureSchedule();
-                
                 return;
             }
             
@@ -741,23 +742,13 @@
             const scheduleContainer = document.getElementById('schedule-container');
             scheduleContainer.innerHTML = '';
             
-            // Start from the current team
             let teamIndex = currentTeamIndex;
-            let currentDate = new Date();
-            currentDate.setUTCHours(17, 0, 0, 0); // 5 PM UTC
+            let currentDate = new Date(nextRotation.getTime() - (1000 * 60 * 60 * 24)); // Start of current turn
             
-            // If it's past 5 PM UTC today, start from tomorrow
-            const nowUTC = new Date(new Date().getTime() + (new Date().getTimezoneOffset() * 60000));
-            if (nowUTC.getUTCHours() >= 17) {
-                currentDate.setUTCDate(currentDate.getUTCDate() + 1);
-            }
-            
-            // Show next 5 rotations (current team + next 4)
             for (let i = 0; i < 5; i++) {
                 const team = teams[teamIndex];
                 const startDate = new Date(currentDate);
-                const endDate = new Date(currentDate);
-                endDate.setUTCDate(endDate.getUTCDate() + 1);
+                const endDate = new Date(currentDate.getTime() + (1000 * 60 * 60 * 24));
                 
                 // Format dates
                 const options = { month: 'short', day: 'numeric' };
@@ -780,7 +771,7 @@
                 
                 // Move to next team and date
                 teamIndex = (teamIndex + 1) % 5;
-                currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+                currentDate = new Date(currentDate.getTime() + (1000 * 60 * 60 * 24));
             }
         }
         
